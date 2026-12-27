@@ -2,8 +2,8 @@
 marked "DIFFERENT".
 
 Indexing and searching are separate jobs here:
-    python pdf_search_large.py --index          after adding or changing PDFs
-    python pdf_search_large.py "your question"  never looks at the PDF files
+    python learning/pdf_search_large.py --index          after adding or changing PDFs
+    python learning/pdf_search_large.py "your question"  never looks at the PDF files
 
 Trade-off: until you run --index again, searches use old data. Stop the agent
 while indexing, because Chroma's local mode is for one program at a time. With
@@ -20,8 +20,8 @@ from chromadb.config import Settings
 from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from pypdf import PdfReader
 
-PDFS = Path(__file__).parent / "pdfs"
-DB = Path(__file__).parent / "pdf_index_large"
+PDFS = Path(__file__).parent.parent / "pdfs"
+DB = Path(__file__).parent.parent / "pdf_index_large"
 STATUS = "status.json"  # DIFFERENT: when indexing last finished, and which files failed
 CHUNK, OVERLAP = 1000, 150  # characters; the embedding model ignores text past ~256 tokens
 EMBED = DefaultEmbeddingFunction()  # all-MiniLM-L6-v2, downloaded once (~80 MB)
@@ -108,7 +108,7 @@ def search_pdfs(query: str) -> str:
     try:
         # DIFFERENT: no sync() here
         if not (DB / STATUS).exists():
-            return "The PDFs are not indexed yet. Ask the user to run: python pdf_search_large.py --index"
+            return "The PDFs are not indexed yet. Ask the user to run: python learning/pdf_search_large.py --index"
         status = json.loads((DB / STATUS).read_text(encoding="utf-8"))
         # DEBUG 1 (START HERE): look at `query` and `status`
         with LOCK:
@@ -129,7 +129,7 @@ def search_pdfs(query: str) -> str:
 
 if __name__ == "__main__":  # try the search without the agent
     if len(sys.argv) < 2:
-        sys.exit('Usage: python pdf_search_large.py --index   or   "your question"')
+        sys.exit('Usage: python learning/pdf_search_large.py --index   or   "your question"')
     sys.stdout.reconfigure(encoding="utf-8")  # PDFs hold symbols Windows can't always print
     if sys.argv[1:] == ["--index"]:
         print("\n".join(["Indexing finished.", *index_pdfs()]))

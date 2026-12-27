@@ -3,10 +3,13 @@ An agent is just: ask the model -> run the tool it picked -> give back the
 result -> repeat until it answers. Interviewers love asking about this loop."""
 import json
 import os
+import sys
+from pathlib import Path
 
 from dotenv import load_dotenv
 from openai import OpenAI
 
+sys.path.insert(0, str(Path(__file__).parent.parent))  # tools.py is one folder up
 from tools import get_weather, web_search
 
 TOOLS = {"get_weather": get_weather, "web_search": web_search}

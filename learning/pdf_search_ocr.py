@@ -4,7 +4,7 @@ picture, and OCR recognises the letters. The rest is the same: chunks ->
 embeddings -> vector database. Everything here runs on your computer.
 
 This file works on its own: copy it to any project, install the packages
-imported below, and put PDFs in a pdfs/ folder next to it.
+imported below, and set PDFS to the folder with your PDFs.
 
 To debug, search for "DEBUG" and put breakpoints on the lines below those
 comments. START at DEBUG 1. Steps OCR, 3 and 4 run only for new or changed
@@ -22,8 +22,8 @@ from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
 from pypdf import PdfReader
 from rapidocr import RapidOCR
 
-PDFS = Path(__file__).parent / "pdfs"
-DB = Path(__file__).parent / "pdf_index_ocr"
+PDFS = Path(__file__).parent.parent / "pdfs"
+DB = Path(__file__).parent.parent / "pdf_index_ocr"
 CHUNK, OVERLAP = 1000, 150  # characters; the embedding model ignores text past ~256 tokens
 EMBED = DefaultEmbeddingFunction()  # all-MiniLM-L6-v2, downloaded once (~80 MB)
 SCALE = 2  # OCR picture size, 144 dots per inch; try 3 for tiny print (slower)
@@ -140,6 +140,6 @@ def search_pdfs(query: str) -> str:
 
 if __name__ == "__main__":  # try the search without the agent
     if len(sys.argv) < 2:
-        sys.exit('Usage: python pdf_search_ocr.py "your question"')
+        sys.exit('Usage: python learning/pdf_search_ocr.py "your question"')
     sys.stdout.reconfigure(encoding="utf-8")  # PDFs hold symbols Windows can't always print
     print(search_pdfs(" ".join(sys.argv[1:])))
