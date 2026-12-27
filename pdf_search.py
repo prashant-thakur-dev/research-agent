@@ -1,7 +1,11 @@
 """RAG: search your own PDFs. Put files in pdfs/, then ask the agent about them.
 PDF -> pages -> small overlapping chunks -> embeddings (lists of numbers that
 capture meaning) -> vector database. A search finds the chunks closest in
-meaning to the question. Embedding runs on your computer, with no API key."""
+meaning to the question. Embedding runs on your computer, with no API key.
+
+To debug, search this file for "DEBUG" and put breakpoints on the lines below
+those comments. START at DEBUG 1. Steps 3 and 4 run only for new or changed
+PDFs: delete the pdf_index folder to see them again."""
 import hashlib
 import sys
 import threading
@@ -58,6 +62,7 @@ def sync(index) -> list[str]:
         try:
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             # Comparing the counts catches a file whose indexing was interrupted.
+            # DEBUG 2: is this file new? `old_hash` is None if it was never indexed
             old_hash, expected, count = stored.get(name, (None, 0, 0))
             if old_hash == digest and count == expected:
                 continue
@@ -70,10 +75,12 @@ def sync(index) -> list[str]:
         else:
             if not chunks:
                 problems.append(f"{name}: no text found (a scanned PDF needs OCR first)")
+        # DEBUG 3: look at `chunks`, a list of (page number, text)
         if name in stored:
             index.delete(where={"file": name})
         for i in range(0, len(chunks), 100):
             batch = chunks[i:i + 100]
+            # DEBUG 4: each chunk in `batch` is embedded and stored here
             index.add(
                 ids=[f"{name}:{i + j}" for j in range(len(batch))],
                 documents=[chunk for _, chunk in batch],
@@ -87,11 +94,13 @@ def search_pdfs(query: str) -> str:
     with file name and page number. They may not be relevant, so check them."""
     try:
         with LOCK:
+            # DEBUG 1 (START HERE): look at `query`, then step into sync()
             index = open_index()
             problems = sync(index)
             found = index.query(query_texts=[query], n_results=5) if index.count() else None
     except Exception as e:
         return f"PDF search failed: {e}"
+    # DEBUG 5: look at `found`: documents, metadatas, distances (lower = closer)
     parts = [f"[{m['file']}, page {m['page']}]\n{text}"
              for text, m in zip(found["documents"][0], found["metadatas"][0])] if found else [
         "No searchable PDFs. Ask the user to add some to the pdfs folder."]

@@ -26,7 +26,10 @@ refunds?" To try the search alone: `python pdf_search.py "refund rules"`
   your files. Later searches only index files you added or changed.
 - Indexing stays on your computer. When the agent searches, the passages it
   finds are sent to the AI model you chose in `.env`.
-- Scanned PDFs hold pictures, not text. Run OCR on them first.
+- Scanned PDFs hold pictures, not text. `pdf_search_ocr.py` reads those too, a few
+  seconds a page, once per file: `python pdf_search_ocr.py "hotel limit"`
+- To give the agent the OCR version, change its import in `agent.py` to
+  `from pdf_search_ocr import search_pdfs`
 
 ## Files
 
@@ -35,9 +38,11 @@ refunds?" To try the search alone: `python pdf_search.py "refund rules"`
 | `step1_raw_loop.py` | How tool calling works without a framework |
 | `tools.py` | Writing safe tools that report errors to the model |
 | `pdf_search.py` | RAG: chunks, embeddings and a vector database |
+| `pdf_search_ocr.py` | The same search, with OCR for scanned pages |
 | `agent.py` | `create_agent`, memory, step limits, human approval |
 | `test_agent.py` | Testing an agent without paying for a model |
 | `test_pdf_search.py` | Testing search without downloading a model |
+| `test_pdf_search_ocr.py` | The same checks, plus OCR on a real picture |
 
 ## Next upgrades
 
