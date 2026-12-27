@@ -31,6 +31,16 @@ refunds?" To try the search alone: `python pdf_search.py "refund rules"`
 - To give the agent the OCR version, change its import in `agent.py` to
   `from pdf_search_ocr import search_pdfs`
 
+### Which version?
+
+| File | For | On each question |
+| --- | --- | --- |
+| `pdf_search.py` | A few PDFs | Reads every PDF to see if it changed |
+| `pdf_search_medium.py` | Hundreds | Checks size and modified time, reads only changed files |
+| `pdf_search_large.py` | Thousands | Only searches. Run it with `--index` after changing PDFs |
+
+Each has its own index and works on its own. Changes are marked `DIFFERENT`.
+
 ## Files
 
 | File | What it teaches |
@@ -42,6 +52,7 @@ refunds?" To try the search alone: `python pdf_search.py "refund rules"`
 | `agent.py` | `create_agent`, memory, step limits, human approval |
 | `test_agent.py` | Testing an agent without paying for a model |
 | `test_pdf_search.py` | Testing search without downloading a model |
+| `test_pdf_search_sizes.py` | What the medium and large versions do differently |
 | `test_pdf_search_ocr.py` | The same checks, plus OCR on a real picture |
 
 ## Next upgrades
